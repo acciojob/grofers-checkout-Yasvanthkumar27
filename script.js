@@ -1,42 +1,40 @@
-
-
-const getSum = () => {
-//Add your code here
-	const getSumBtn = document.createElement("button");
+const getSumBtn = document.createElement("button");
 getSumBtn.append("Get Total Price");
 document.body.appendChild(getSumBtn);
 
 const getSum = () => {
-  // Remove any previous total row if present
-  const existingTotal = document.getElementById("totalRow");
-  if (existingTotal) {
-    existingTotal.remove();
-  }
+  // find the table (first table on page)
+  const table = document.querySelector("table");
+  if (!table) return;
 
-  // Grab all price cells and sum their numeric values
-  const priceCells = document.querySelectorAll(".price");
+  // remove any previously added total row (keeps tests idempotent)
+  const existing = document.getElementById("totalRow");
+  if (existing) existing.remove();
+
+  // sum numeric values from .price cells
+  const priceCells = table.querySelectorAll(".price");
   let total = 0;
   priceCells.forEach(cell => {
-    const num = Number(cell.textContent.trim());
+    // trim and parse number; ignore non-numeric safely
+    const text = cell.textContent.trim();
+    const num = Number(text);
     if (!isNaN(num)) total += num;
   });
 
-  // Create a new row and append it to the table
+  // create a new row using createElement and textContent (no HTML strings)
   const tr = document.createElement("tr");
   tr.id = "totalRow";
-  tr.innerHTML = <td><strong>Total</strong></td><td><strong>${total}</strong></td>;
 
-  // Append to the first table on the page
-  const table = document.querySelector("table");
-  if (table) {
-    table.appendChild(tr);
-  } else {
-    // fallback: show an alert if no table found
-    alert("No table found to append the total.");
-  }
+  const tdLabel = document.createElement("td");
+  tdLabel.textContent = "Total";
+
+  const tdValue = document.createElement("td");
+  tdValue.textContent = total;
+
+  tr.appendChild(tdLabel);
+  tr.appendChild(tdValue);
+
+  table.appendChild(tr);
 };
 
 getSumBtn.addEventListener("click", getSum);
-  
-
-
